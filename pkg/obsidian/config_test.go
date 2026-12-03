@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/Yakitrak/notesmd-cli/pkg/obsidian"
 	"github.com/stretchr/testify/assert"
@@ -251,6 +252,27 @@ func TestExcludedPaths(t *testing.T) {
 		result := obsidian.ExcludedPaths(tmpDir)
 		assert.Nil(t, result)
 	})
+}
+
+func TestFormatMomentDate(t *testing.T) {
+	tests := []struct {
+		name     string
+		moment   string
+		date     time.Time
+		expected string
+	}{
+		{"Ordinal day", "dddd, MMMM Do YYYY", time.Date(2026, 12, 3, 9, 0, 0, 0, time.UTC), "Thursday, December 3rd 2026"},
+		{"Ordinal teens", "Do", time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC), "12th"},
+		{"Ordinal 21st", "Do", time.Date(2026, 12, 21, 0, 0, 0, 0, time.UTC), "21st"},
+		{"Bracketed literal", "YYYY-MM-DD [at] HH:mm", time.Date(2026, 12, 3, 12, 58, 0, 0, time.UTC), "2026-12-03 at 12:58"},
+		{"Default format", "YYYY-MM-DD", time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC), "2026-01-02"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expected, obsidian.FormatMomentDate(tt.date, tt.moment))
+		})
+	}
 }
 
 func TestMomentToGoFormat(t *testing.T) {

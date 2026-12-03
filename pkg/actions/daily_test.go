@@ -276,4 +276,29 @@ func TestDailyNote(t *testing.T) {
 		expectedName := time.Now().Format(obsidian.MomentToGoFormat("DD-MM-YYYY"))
 		assert.FileExists(t, filepath.Join(tmpDir, expectedName+".md"))
 	})
+
+	t.Run("Creates daily note with an ordinal day and literal text", func(t *testing.T) {
+		tmpDir := t.TempDir()
+		obsDir := filepath.Join(tmpDir, ".obsidian")
+		if err := os.MkdirAll(obsDir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(obsDir, "daily-notes.json"), []byte(`{
+			"format": "[Journal] MMMM Do YYYY"
+		}`), 0644); err != nil {
+			t.Fatal(err)
+		}
+
+		vault := mocks.MockVaultOperator{Name: "myVault", PathValue: tmpDir}
+		uri := mocks.MockUriManager{}
+
+		err := actions.DailyNote(&vault, &uri, actions.DailyParams{})
+		assert.NoError(t, err)
+
+		files, err := filepath.Glob(filepath.Join(tmpDir, "*.md"))
+		assert.NoError(t, err)
+		if assert.Len(t, files, 1) {
+			assert.Regexp(t, `^Journal [A-Z][a-z]+ \d{1,2}(st|nd|rd|th) \d{4}\.md$`, filepath.Base(files[0]))
+		}
+	})
 }

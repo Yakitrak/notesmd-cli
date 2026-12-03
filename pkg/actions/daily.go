@@ -36,7 +36,7 @@ func DailyNote(vault obsidian.VaultManager, uri obsidian.UriManager, params Dail
 		format = "YYYY-MM-DD"
 	}
 	now := time.Now()
-	noteName := now.Format(obsidian.MomentToGoFormat(format))
+	noteName := obsidian.FormatMomentDate(now, format)
 	title := path.Base(noteName)
 
 	// Prepend configured daily notes folder.
@@ -104,7 +104,7 @@ func expandTemplate(template, title string, now time.Time) string {
 		case name == "title":
 			return title
 		case format != "":
-			return now.Format(obsidian.MomentToGoFormat(format))
+			return obsidian.FormatMomentDate(now, format)
 		case name == "time":
 			return now.Format("15:04")
 		default:
